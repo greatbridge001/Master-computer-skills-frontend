@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Smartfuture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: #0a0a0a; }
+    .admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0a0a0a; }
+    .admin-login-card { background: white; border-radius: 20px; padding: 48px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+    .admin-login-card h1 { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: #0a0a0a; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .admin-login-card p { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+    .admin-body { background: #f5f5f3; min-height: 100vh; padding: 40px 0 80px; }
+    .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 24px; }
+    .stat-card .num { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: #d92b2b; letter-spacing: 0.04em; line-height: 1; }
+    .stat-card .lbl { font-size: 12px; color: #9ca3af; font-weight: 600; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .admin-tab { padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1.5px solid #e5e5e5; background: white; color: #374151; transition: all 0.2s; letter-spacing: 0.03em; }
+    .admin-tab.active, .admin-tab:hover { background: #d92b2b; color: white; border-color: #d92b2b; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .admin-card { background: white; border-radius: 16px; border: 1px solid #e5e5e5; padding: 32px; margin-bottom: 20px; }
+    .admin-card h2 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: #0a0a0a; letter-spacing: 0.04em; margin-bottom: 20px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .admin-table th { background: #f5f5f3; padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; }
+    .admin-table td { padding: 12px 14px; border-bottom: 1px solid #e5e5e5; color: #4b5563; }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: #e8faf0; color: #159c43; letter-spacing: 0.06em; }
+    .status-pending { background: #fff7ed; color: #c2410c; }
+    .admin-form { background: white; border-radius: 16px; border: 1px solid #e5e5e5; padding: 28px; margin-bottom: 20px; }
+    .admin-form h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #0a0a0a; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .admin-form p { font-size: 14px; color: #6b7280; margin-bottom: 20px; }
+    textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e5e5; border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 14px; resize: vertical; outline: none; color: #111; }
+    textarea:focus { border-color: #d92b2b; }
+    select { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e5e5; border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 14px; outline: none; background: white; color: #111; }
+    select:focus { border-color: #d92b2b; }
+    .save-feedback { margin-left: 12px; font-size: 13px; color: #1db954; font-weight: 600; }
+    .logout-btn { background: transparent; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: 'Outfit', sans-serif; transition: all 0.2s; }
+    .logout-btn:hover { border-color: rgba(255,255,255,0.5); color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="admin-login" id="adminLogin">
+    <div class="admin-login-card">
+      <div class="logo" style="margin-bottom:24px;">
+        <div class="logo-mark"><span>S</span><span class="lm-accent">F</span></div>
+        <span class="logo-text">Smartfuture</span>
+      </div>
+      <h1>Admin Panel</h1>
+      <p>Enter your password to access the admin dashboard.</p>
+      <div class="form-group">
+        <label for="adminPass">Admin Password</label>
+        <input type="password" id="adminPass" placeholder="Enter password" />
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;" id="adminLoginBtn">Login to Admin</button>
+      <p id="loginError" style="color:#d92b2b;font-size:13px;margin-top:12px;display:none;">Incorrect password. Please try again.</p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="hidden">
+
+    <!-- Header -->
+    <div class="admin-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div class="logo" style="margin-bottom:12px;">
+            <div class="logo-mark"><span>S</span><span class="lm-accent">F</span></div>
+            <span class="logo-text">Smartfuture</span>
+          </div>
+          <h1 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.04em;">Admin Dashboard</h1>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="admin-body">
+      <div class="container">
+
+        <!-- Stats -->
+        <div class="stat-cards" id="statCards">
+          <div class="stat-card"><div class="num" id="statStudents">0</div><div class="lbl">Enrolled Students</div></div>
+          <div class="stat-card"><div class="num" id="statPayments">0</div><div class="lbl">Paid Students</div></div>
+          <div class="stat-card"><div class="num">9</div><div class="lbl">Active Modules</div></div>
+          <div class="stat-card"><div class="num" id="statPrice">KSh 1</div><div class="lbl">Course Price</div></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="students">Enrolled Students</button>
+          <button class="admin-tab" data-tab="assignments">📝 Assignments</button>
+          <button class="admin-tab" data-tab="modules">Manage Modules</button>
+          <button class="admin-tab" data-tab="settings">Settings</button>
+        </div>
+
+        <!-- STUDENTS TAB -->
+        <div class="tab-content active" id="tab-students">
+          <div class="admin-card">
+            <h2>All Enrolled Students</h2>
+            <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+              <input type="text" id="searchStudents" placeholder="Search by name or phone..." style="flex:1;min-width:200px;padding:10px 14px;border:1.5px solid #e5e5e5;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;outline:none;color:#111;" oninput="filterStudents()" />
+              <button class="btn-primary" onclick="loadDashboard()" style="padding:10px 20px;font-size:13px;">Refresh</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Reference Code</th>
+                    <th>Date Enrolled</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:32px;">Loading students...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULES TAB -->
+        <!-- ASSIGNMENTS TAB -->
+        <div class="tab-content" id="tab-assignments">
+          <div id="assignmentsContainer"><p style="color:#94a3b8;font-size:14px;">Loading assignments...</p></div>
+        </div>
+
+        <div class="tab-content" id="tab-modules">
+          <div class="admin-form">
+            <h3>Update Module Notes</h3>
+            <p>Select a module and edit its lesson notes. Changes apply immediately for all enrolled students.</p>
+            <div class="form-group">
+              <label>Select Module</label>
+              <select id="moduleSelect">
+                <option value="1">Module 1 — Introduction to Computers</option>
+                <option value="2">Module 2 — Computer Parts and Basic Operations</option>
+                <option value="3">Module 3 — Microsoft Word</option>
+                <option value="4">Module 4 — Microsoft Excel</option>
+                <option value="5">Module 5 — Microsoft Access</option>
+                <option value="6">Module 6 — Internet and Email</option>
+                <option value="7">Module 7 — File Management</option>
+                <option value="8">Module 8 — Basic Graphic Design</option>
+                <option value="9">Module 9 — Computer Safety and Cybersecurity</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Lesson Notes</label>
+              <textarea id="moduleNotes" rows="8" placeholder="Enter updated lesson notes..."></textarea>
+            </div>
+            <button class="btn-primary" id="saveModuleBtn">Save Notes</button>
+            <span class="save-feedback hidden" id="saveFeedback">Saved successfully.</span>
+          </div>
+
+          <div class="admin-form">
+            <h3>Upload New Course PDF</h3>
+            <p>Upload a new version of the course handbook. Only PDF files are accepted (max 20MB).</p>
+            <div class="form-group">
+              <label>Select PDF File</label>
+              <input type="file" id="pdfUpload" accept=".pdf" style="padding:8px 0;border:none;font-family:'Outfit',sans-serif;" />
+            </div>
+            <button class="btn-primary" id="uploadPdfBtn">Upload PDF</button>
+            <span class="save-feedback hidden" id="uploadFeedback"></span>
+          </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div class="tab-content" id="tab-settings">
+          <div class="admin-form">
+            <h3>Course Price</h3>
+            <p>Update the amount charged to new students. Currently set to KSh 1 for testing. Change to your real price when ready to go live.</p>
+            <div class="form-group">
+              <label>Price in KSh</label>
+              <input type="number" id="priceInput" value="1" min="1" style="max-width:200px;" />
+            </div>
+            <button class="btn-primary" id="savePriceBtn">Update Price</button>
+            <span class="save-feedback hidden" id="priceFeedback">Price updated successfully.</span>
+          </div>
+
+          <div class="admin-form">
+            <h3>Admin Password</h3>
+            <p>Change the admin panel password. Choose something strong and keep it private.</p>
+            <div class="form-group">
+              <label>New Password (minimum 6 characters)</label>
+              <input type="password" id="newPassword" placeholder="Enter new password" style="max-width:340px;" />
+            </div>
+            <button class="btn-primary" id="savePasswordBtn">Change Password</button>
+            <span class="save-feedback hidden" id="passwordFeedback">Password changed. Please login again.</span>
+          </div>
+
+          <div class="admin-form">
+            <h3>Callback URL for PayHero</h3>
+            <p>Copy this URL and paste it into your PayHero channel settings as the callback URL.</p>
+            <div style="background:#f5f5f3;border:1px solid #e5e5e5;padding:14px 18px;border-radius:10px;font-family:monospace;font-size:13px;color:#d92b2b;word-break:break-all;" id="callbackDisplay"></div>
+            <button class="btn-primary" style="margin-top:14px;" id="copyCallbackBtn">Copy Callback URL</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
